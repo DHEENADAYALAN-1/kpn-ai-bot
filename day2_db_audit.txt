@@ -1,0 +1,163 @@
+KPN AI Bot — Day 2 Database Audit
+
+
+1. Overview
+
+
+Today I analyzed the KPN database structure and identified how reports map to database tables. I also connected to Supabase using a read-only approach and built a working Booking Report using live data.
+
+All operations are strictly read-only as instructed. No data modification was performed.
+
+
+2. Core Tables Identified
+
+parcels
+- Purpose: stores parcel/shipment data
+- Used in: Booking Report, To be Loaded, To be Received, Delivered Parcels, Current Status, Amount Summary, Customer Analytics
+- Importance: primary table for logistics data
+
+branches
+- Purpose: stores branch/location details
+- Used in: almost all reports
+- Importance: used to convert branch IDs to readable names
+
+parcel_actions
+- Purpose: tracks parcel status changes
+- Used in: Delivered Parcels, To be Received
+
+financial_transactions
+- Purpose: stores financial transaction records
+- Used in: Daily Collection Report, HO Master Ledger, Account Ledger
+
+accountsledger
+- Purpose: account-level financial data
+- Used in: Daily Collection Report, Account Ledger
+
+expenses
+- Purpose: stores expense records
+- Used in: Daily Expense Report
+
+cities
+- Purpose: city reference data
+- Used in: Amount Summary
+
+users
+- Purpose: stores user/staff data
+- Used in: Daily Expense Report
+
+loading_charts, loading_chart_items, memos, vehicles
+- Purpose: loading and transport planning
+- Used in: Loading Charts
+
+ho_master_ledger
+- Purpose: head office ledger data
+- Used in: HO Master Ledger
+
+
+3. Report to Table Mapping
+
+
+Daily Collection Report → financial_transactions + accountsledger + branches  
+Daily Expense Report → expenses + branches + users  
+Booking Report → parcels + branches  
+To be Loaded → parcels + branches  
+To be Received → parcels + branches + parcel_actions  
+To be Delivered → parcels + branches (uses RPC — requires verification)  
+Delivered Parcels → parcels + branches + parcel_actions  
+Current Status → parcels + branches  
+Amount Summary → parcels + branches + cities  
+Branch-to-Branch Matrix → parcels + branches  
+Loading Charts → loading_charts + loading_chart_items + memos + vehicles + branches  
+HO Master Ledger → financial_transactions + ho_master_ledger  
+Account Ledger → accountsledger + financial_transactions + branches  
+Customer Analytics → parcels  
+
+
+4. Booking Report — Real Implementation
+
+
+Status: Successfully implemented using live database
+
+Data Source:
+- parcels table
+- branches table
+
+Query Type:
+- Read-only SELECT queries only
+
+Fields Mapping:
+
+LR Number → parcels.lr_number  
+Booking Date → parcels.booking_datetime  
+Booking Time → parcels.booking_datetime  
+From Branch → parcels.sender_branch_id → branches.name  
+To Branch → parcels.delivery_branch_id → branches.name  
+Sender Phone → parcels.sender_phone  
+Recipient Phone → parcels.recipient_phone  
+Base Amount → parcels.base_price  
+Total Amount → parcels.total_amount  
+Items → parcels.number_of_items  
+Weight → parcels.weight  
+Status → parcels.current_status  
+Payment Mode → parcels.payment_mode  
+
+
+5. Sample Report Format Understanding
+
+
+From the sample Booking Report:
+
+Columns:
+- LR Number
+- Booking Date
+- Booking Time
+- From Branch
+- To Branch
+- Sender Phone
+- Recipient Phone
+- Base Amount
+- Total Amount
+- Items
+- Weight
+- Status
+- Payment Mode
+
+Observations:
+- Reports follow structured tabular format
+- Column order is consistent
+- Includes logistics and financial data
+- Output format is Excel (.xlsx)
+
+6. Key Observations
+
+
+- parcels is the main operational table  
+- branches is a common reference table  
+- financial_transactions and accountsledger handle financial data  
+- parcel_actions handles status tracking  
+- Some reports require combining multiple tables  
+- “To be Delivered” report uses RPC and needs confirmation before use  
+
+--------------------------------------------------
+7. Technical Progress
+--------------------------------------------------
+
+- Supabase connection established successfully  
+- Read-only access confirmed  
+- No write operations used  
+- Express server implemented  
+- Excel report generation using ExcelJS completed  
+- Booking Report generated successfully using live database  
+- Branch ID to branch name mapping implemented  
+
+
+8. Next Steps
+
+
+- Build next report (Current Status / Daily Collection)  
+- Continue using read-only queries only  
+- Integrate reports into OpenClaw skills  
+- Deploy and test on VPS  
+
+
+End of Day 2 Audit

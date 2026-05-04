@@ -1,0 +1,53 @@
+KPN AI Bot — Day 6 QA Checklist
+
+1. Authorized query tests
+- booking report
+- how many parcels delivered today
+- how many parcels are booked
+- how many parcels are in transit
+- expense today
+- revenue today
+- revenue yesterday
+- status summary
+- to be delivered
+
+2. Unauthorized test
+- wrong phone number should return unauthorized
+
+3. Incomplete / unsupported query tests
+- missing question
+- unsupported random question
+- partial query: revenue
+- partial query: status
+
+4. Expected behavior
+- direct questions should return direct answer
+- booking report should download Excel
+- unauthorized access should be blocked
+- incomplete queries should not crash server
+- unsupported queries should return fallback response
+
+5. Technical safety
+- all DB operations are read-only
+- no insert/update/delete
+- local whitelist is active
+
+6. Test Results
+
+Authorized tests:
+- booking report → PASS
+- delivered today → PASS
+- booked → PASS
+- in transit → PASS
+- expense today → PASS
+- revenue today → PASS
+- revenue yesterday → PASS
+- status summary → PASS
+- to be delivered → PASS
+
+Negative tests:
+- unauthorized number → PASS
+- missing question → PASS
+- unsupported query → PASS
+- incomplete query (revenue) → PASS
+- incomplete query (status) → PASS
